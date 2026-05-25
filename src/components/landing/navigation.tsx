@@ -1,31 +1,41 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 import { Logo } from "./logo";
 
 const navLinks = [
   { name: "服務", href: "#services" },
-  { name: "實績", href: "#portfolio" },
+  { name: "實績", href: "/projects" }, // route, not hash
   { name: "方法論", href: "#methodology" },
   { name: "團隊", href: "#team" },
   { name: "加入我們", href: "#careers" },
 ];
 
 export function Navigation() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const isHome = pathname === "/";
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("");
 
-  // Handle scroll effects
+  // Handle scroll effects (only meaningful on homepage where hash anchors live)
   useEffect(() => {
+    if (!isHome) {
+      setIsScrolled(false);
+      return;
+    }
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
-      
-      // Update active section based on scroll position
-      const sections = navLinks.map(link => link.href.replace('#', ''));
-      const currentSection = sections.find(section => {
+
+      // Update active section based on scroll position (homepage only)
+      const sections = navLinks
+        .filter((l) => l.href.startsWith("#"))
+        .map((l) => l.href.replace("#", ""));
+      const currentSection = sections.find((section) => {
         const element = document.getElementById(section);
         if (element) {
           const rect = element.getBoundingClientRect();
@@ -33,15 +43,24 @@ export function Navigation() {
         }
         return false;
       });
-      
+
       if (currentSection) {
         setActiveSection(`#${currentSection}`);
       }
     };
-    
+
+    // Run once on mount to set initial state
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [isHome]);
+
+  // Highlight 實績 nav item when on /projects
+  useEffect(() => {
+    if (pathname === "/projects") {
+      setActiveSection("/projects");
+    }
+  }, [pathname]);
 
   // Lock body scroll when mobile menu is open
   useEffect(() => {
@@ -67,25 +86,41 @@ export function Navigation() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isMobileMenuOpen]);
 
-  // Smooth scroll to section
-  const scrollToSection = useCallback((e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    e.preventDefault();
-    const targetId = href.replace('#', '');
-    const targetElement = document.getElementById(targetId);
-    
-    if (targetElement) {
-      const headerOffset = 80;
-      const elementPosition = targetElement.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+  // Handle nav click — distinguishes hash anchors (smooth scroll on homepage)
+  // vs route links (Next router navigation). When on /projects, hash links
+  // navigate to the homepage with that anchor (/#xxx).
+  const handleNavClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+      // Route link (e.g., /projects) — let Next router handle
+      if (!href.startsWith("#")) {
+        e.preventDefault();
+        router.push(href);
+        setIsMobileMenuOpen(false);
+        return;
+      }
 
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
-      });
-    }
-    
-    setIsMobileMenuOpen(false);
-  }, []);
+      // Hash link — if not on homepage, navigate to homepage with hash
+      if (!isHome) {
+        e.preventDefault();
+        router.push(`/${href}`);
+        setIsMobileMenuOpen(false);
+        return;
+      }
+
+      // Hash link on homepage — smooth scroll
+      e.preventDefault();
+      const targetId = href.replace("#", "");
+      const targetElement = document.getElementById(targetId);
+      if (targetElement) {
+        const headerOffset = 80;
+        const offsetPosition =
+          targetElement.getBoundingClientRect().top + window.pageYOffset - headerOffset;
+        window.scrollTo({ top: offsetPosition, behavior: "smooth" });
+      }
+      setIsMobileMenuOpen(false);
+    },
+    [isHome, router],
+  );
 
   return (
     <>
@@ -120,11 +155,20 @@ export function Navigation() {
             }`}
           >
             {/* Logo */}
-            <a 
-              href="#" 
+            <a
+              href="/"
               className="flex items-center gap-2 group focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 rounded-sm"
               aria-label="原始碼智慧 - 回到首頁"
-              onClick={(e) => scrollToSection(e, '#hero')}
+              onClick={(e) => {
+                if (isHome) {
+                  e.preventDefault();
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                } else {
+                  e.preventDefault();
+                  router.push("/");
+                }
+                setIsMobileMenuOpen(false);
+              }}
             >
               <Logo size={isScrolled ? "sm" : "md"} />
             </a>
@@ -135,14 +179,14 @@ export function Navigation() {
                 <a
                   key={link.name}
                   href={link.href}
-                  onClick={(e) => scrollToSection(e, link.href)}
+                  onClick={(e) => handleNavClick(e, link.href)}
                   className={`text-sm transition-colors duration-300 relative group focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 rounded-sm ${
-                    activeSection === link.href 
-                      ? 'text-foreground' 
-                      : 'text-foreground/70 hover:text-foreground'
+                    activeSection === link.href
+                      ? "text-foreground"
+                      : "text-foreground/70 hover:text-foreground"
                   }`}
                   role="menuitem"
-                  aria-current={activeSection === link.href ? 'page' : undefined}
+                  aria-current={activeSection === link.href ? "page" : undefined}
                 >
                   {link.name}
                   <span 
@@ -162,9 +206,9 @@ export function Navigation() {
                 className={`bg-foreground hover:bg-foreground/90 text-background rounded-full transition-all duration-500 focus-visible:ring-2 focus-visible:ring-offset-2 ${isScrolled ? "px-4 h-8 text-xs" : "px-6"}`}
                 asChild
               >
-                <a 
+                <a
                   href="#contact"
-                  onClick={(e) => scrollToSection(e, '#contact')}
+                  onClick={(e) => handleNavClick(e, "#contact")}
                 >
                   聯絡我們
                 </a>
@@ -213,7 +257,7 @@ export function Navigation() {
                 <a
                   key={link.name}
                   href={link.href}
-                  onClick={(e) => scrollToSection(e, link.href)}
+                  onClick={(e) => handleNavClick(e, link.href)}
                   className={`text-4xl font-display text-foreground hover:text-muted-foreground transition-all duration-500 focus:outline-none focus-visible:underline ${
                     isMobileMenuOpen 
                       ? "opacity-100 translate-y-0" 
@@ -236,14 +280,14 @@ export function Navigation() {
               }`}
               style={{ transitionDelay: isMobileMenuOpen ? "300ms" : "0ms" }}
             >
-              <Button 
+              <Button
                 className="flex-1 bg-foreground text-background rounded-full h-14 text-base"
                 asChild
                 tabIndex={isMobileMenuOpen ? 0 : -1}
               >
-                <a 
+                <a
                   href="#contact"
-                  onClick={(e) => scrollToSection(e, '#contact')}
+                  onClick={(e) => handleNavClick(e, "#contact")}
                 >
                   聯絡我們
                 </a>

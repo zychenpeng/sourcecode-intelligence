@@ -36,6 +36,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# hero image masters (large originals; compressed versions are served)
+/public/projects/heroes/_masters/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
