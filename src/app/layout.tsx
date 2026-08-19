@@ -141,7 +141,7 @@ export default function RootLayout({
         ],
         address: {
           '@type': 'PostalAddress',
-          streetAddress: '市民大道三段198號',
+          streetAddress: '市民大道三段198號7樓',
           addressLocality: '大安區',
           addressRegion: '台北市',
           postalCode: '106',
