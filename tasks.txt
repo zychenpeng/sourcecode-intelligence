@@ -1,0 +1,5 @@
+# sourcecode-intelligence v3 — 剩餘任務（auto-claude 可跑；每行自足）
+# 執行：python ~/projects/auto-claude.py --task-file ~/projects/sourcecode-intelligence/tasks.txt --allowed-tools "Bash,Read,Write,Edit,Glob,Grep"
+
+# 1. 在 ~/projects/sourcecode-intelligence 跑 `npx depcheck`，把 package.json 裡沒 import 的 v1 相依（@radix-ui/*、three、@react-three/*、framer-motion、gsap、lenis、recharts、embla、cmdk、vaul、sonner、react-hook-form、zod、input-otp、react-day-picker、react-resizable-panels、tw-animate-css、next-themes、class-variance-authority、lucide-react）移除，`npm run build` 要綠。不動 src。
+# 2. 在 ~/projects/sourcecode-intelligence/docs/ 寫 ASSETS.md：列出待生成的 Higgsfield 素材與 prompt（① 玻璃 3D 字「source code」21:9 gpt_image_2 2k medium；② 藍色 3D 游標 1:1；③ 天空光束背景 21:9；④ 玻璃 monogram「SC」1:1；⑤ 小字「hi.」16:9），每個生成後用 remove_background 去背，存成 public/gen/{word,cursor,sky,monogram,hi}.png，並把 src/app/page.tsx 的 /gen/word.jpg 換成 /gen/word.png、Monogram.tsx 改成 <img src="/gen/monogram.png">。
