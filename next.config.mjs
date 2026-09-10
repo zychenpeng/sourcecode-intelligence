@@ -65,7 +65,11 @@ const nextConfig = {
 
   // Redirect HTTP to HTTPS
   async redirects() {
-    return []
+    return [
+      { source: '/about', destination: '/studio', permanent: true },
+      { source: '/services', destination: '/studio', permanent: true },
+      { source: '/projects', destination: '/works', permanent: true },
+    ]
   },
 }
 
