@@ -6,7 +6,7 @@ export const site = {
   url: "https://sourcecode-intelligence.vercel.app",
   email: "dev@mnemox.ai",
   github: "https://github.com/zychenpeng",
-  address: "106 台北市大安區市民大道三段 198 號",
+  address: "106 台北市大安區市民大道三段 198 號 7 樓",
   addressShort: "台北 · 大安",
   since: 2024,
   hero: "From the first sketch to the first order.",
