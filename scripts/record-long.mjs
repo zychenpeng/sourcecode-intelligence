@@ -1,0 +1,10 @@
+import { chromium } from "playwright";
+import fs from "node:fs";
+const [slug, url, ms = "30000"] = process.argv.slice(2);
+const b = await chromium.launch({ headless: true, executablePath: process.env.CHROME_EXE, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, locale: "en-US", ignoreHTTPSErrors: true, recordVideo: { dir: "design-ref/frames", size: { width: 1440, height: 900 } } });
+const p = await ctx.newPage();
+await p.goto(url, { waitUntil: "load", timeout: 90000 });
+await p.waitForTimeout(+ms);
+const v = p.video(); await ctx.close();
+const path = await v.path(); fs.renameSync(path, `design-ref/frames/${slug}-long.webm`); await b.close(); console.log("ok", slug);

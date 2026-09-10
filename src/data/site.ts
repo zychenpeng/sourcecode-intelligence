@@ -1,0 +1,22 @@
+export const site = {
+  name: "原始碼智慧",
+  latin: "Source Code Intelligence",
+  short: "SOURCE CODE",
+  legalName: "原始碼智慧股份有限公司",
+  url: "https://sourcecode-intelligence.vercel.app",
+  email: "dev@mnemox.ai",
+  github: "https://github.com/zychenpeng",
+  address: "106 台北市大安區市民大道三段 198 號",
+  addressShort: "台北 · 大安",
+  since: 2024,
+  hero: "From the first sketch to the first order.",
+  tagline: "台北的軟體工作室。設計、工程、上線，同一群人。",
+  stack: ["Next.js", "React Native", "Supabase", "Vercel", "Python", "Claude API", "MCP", "Three.js", "GSAP", "LINE"],
+  careers: {
+    title: "AI 應用開發工程師",
+    salary: "NT$50,000 – 80,000 / 月",
+    location: "台北 · 可遠端",
+    requirements: ["熟悉 TypeScript 或 Python", "有 Claude Code、Cursor 等 AI 工具實戰經驗", "做過至少一個上線的東西，不限大小", "能自己把問題拆開來解"],
+    howTo: "寄 Email 到 dev@mnemox.ai，附 GitHub 與一件你最得意的作品連結。不用履歷格式。",
+  },
+};

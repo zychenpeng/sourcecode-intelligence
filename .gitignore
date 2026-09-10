@@ -43,3 +43,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .gstack/
+
+# design material (screenshots, raw video)
+design-ref/cases/
+design-ref/frames/
+design-ref/shots/
