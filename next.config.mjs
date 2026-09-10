@@ -5,12 +5,8 @@ const nextConfig = {
   //   ignoreBuildErrors: true,
   // },
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '**',
-      },
-    ],
+    qualities: [75, 85, 90],
+    deviceSizes: [390, 640, 768, 1024, 1280, 1440, 1680, 1920],
   },
   
   // Security Headers
@@ -54,6 +50,7 @@ const nextConfig = {
               "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com",
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: blob: https:",
+              "media-src 'self'",
               "font-src 'self' data:",
               "connect-src 'self' https://vitals.vercel-insights.com https://va.vercel-scripts.com",
               "frame-ancestors 'self'",
